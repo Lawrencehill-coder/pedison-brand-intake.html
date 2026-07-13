@@ -346,12 +346,36 @@
   var form = document.getElementById('intakeForm');
   form.reset();
   window.addEventListener('load', function() { form.reset(); });
+
+  function encodeFormData(formEl) {
+    var data = new FormData(formEl);
+    return new URLSearchParams(data).toString();
+  }
+
   form.addEventListener('submit', function(e) {
-    // Let Netlify handle the actual submission; show confirmation client-side.
+    e.preventDefault();
     var firstName = form.querySelector('[name="first_name"]').value;
-    setTimeout(function() {
-      document.getElementById('confirmName').textContent = firstName;
-    }, 0);
+    var submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: encodeFormData(form),
+    })
+      .then(function() {
+        document.getElementById('confirmName').textContent = firstName;
+        document.getElementById('form-wrap').style.display = 'none';
+        document.querySelector('.hero').style.display = 'none';
+        document.getElementById('confirmBox').style.display = 'block';
+        window.scrollTo(0, 0);
+      })
+      .catch(function() {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Intake Form';
+        alert('There was a problem submitting the form. Please try again or contact us directly.');
+      });
   });
 </script>
 
